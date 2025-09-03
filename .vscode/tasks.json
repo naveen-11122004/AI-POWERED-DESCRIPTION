@@ -1,0 +1,10 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"command": "E:/Music/POC/.venv/Scripts/python.exe e:/Music/POC/HealthLens/run.py",
+			"label": "Run HealthLens",
+			"type": "shell"
+		}
+	]
+}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h2>User Dashboard</h2>
+    <p>Welcome, {{ session.email }}!</p>
+
+    <div class="dashboard-section">
+        <h3>Prescription Analysis</h3>
+        <p>Upload your prescription for analysis and portfolio creation</p>
+        <form action="{{ url_for('upload_prescription') }}" method="post" enctype="multipart/form-data">
+            <input type="file" name="prescription" required>
+            <button type="submit">Upload & Analyze</button>
+        </form>
+    </div>
+
+    <div class="dashboard-section">
+        <h3>Medicine Management</h3>
+        <form action="{{ url_for('update_meal_times') }}" method="post" id="mealTimesForm">
+            <div class="meal-time-settings">
+                <div class="time-setting">
+                    <label for="breakfast_time">Breakfast Time:</label>
+                    <input type="time" id="breakfast_time" name="breakfast_time" value="{{ user_settings.breakfast_time or '08:00' }}">
+                </div>
+                <div class="time-setting">
+                    <label for="lunch_time">Lunch Time:</label>
+                    <input type="time" id="lunch_time" name="lunch_time" value="{{ user_settings.lunch_time or '13:00' }}">
+                </div>
+                <div class="time-setting">
+                    <label for="dinner_time">Dinner Time:</label>
+                    <input type="time" id="dinner_time" name="dinner_time" value="{{ user_settings.dinner_time or '20:00' }}">
+                </div>
+            </div>
+            <button type="submit">Save Meal Times</button>
+        </form>
+
+        <h4>Your Medicines</h4>
+        <div class="medicine-list">
+            {% if medicines %}
+                <table class="medicine-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Morning</th>
+                            <th>Afternoon</th>
+                            <th>Evening</th>
+                            <th>Instructions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medicine in medicines %}
+                            <tr>
+                                <td>{{ medicine.name }}</td>
+                                <td>{{ "✓" if medicine.morning else "-" }}</td>
+                                <td>{{ "✓" if medicine.afternoon else "-" }}</td>
+                                <td>{{ "✓" if medicine.evening else "-" }}</td>
+                                <td>
+                                    {% if medicine.before_food %}Before food{% endif %}
+                                    {% if medicine.after_food %}After food{% endif %}
+                                    {% if medicine.warnings %}
+                                        <span class="warning-text">⚠️ {{ medicine.warnings }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No medicines tracked. Upload a prescription to add medicines.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="dashboard-section">
+        <h3>Upcoming Appointments</h3>
+        {% if appointments %}
+            <ul class="appointments-list">
+                {% for appointment in appointments %}
+                    <li>
+                        <strong>{{ appointment.doctor_name }}</strong>
+                        <span>{{ appointment.date }}</span>
+                        <span>{{ appointment.time }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No upcoming appointments.</p>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-section">
+        <h3>Available Doctors</h3>
+        <ul class="doctor-list">
+            {% for doctor in doctors %}
+            <li class="doctor-item">
+                <div class="doctor-info">
+                    <h4>{{ doctor.name }}</h4>
+                    <p>{{ doctor.specialty }}</p>
+                </div>
+                <div class="doctor-actions">
+                    <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn book-btn">Book Appointment</a>
+                    <a href="{{ url_for('chat_with_doctor', doctor_id=doctor.id) }}" class="btn chat-btn">Chat</a>
+                </div>
+            </li>
+            {% else %}
+            <li>No doctors available at the moment.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<style>
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .dashboard-section {
+        background: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .meal-time-settings {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+    .time-setting {
+        margin-bottom: 10px;
+    }
+    .medicine-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .medicine-table th, .medicine-table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: center;
+    }
+    .medicine-table th {
+        background-color: #f5f5f5;
+    }
+    .warning-text {
+        color: #e74c3c;
+        font-weight: bold;
+    }
+    .doctor-list {
+        list-style: none;
+        padding: 0;
+    }
+    .doctor-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    .doctor-actions {
+        display: flex;
+        gap: 10px;
+    }
+    .btn {
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+    .book-btn {
+        background-color: #3498db;
+        color: white;
+    }
+    .chat-btn {
+        background-color: #2ecc71;
+        color: white;
+    }
+    .appointments-list {
+        list-style: none;
+        padding: 0;
+    }
+    .appointments-list li {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+    }
+</style>
+{% endblock %}

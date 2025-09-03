@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-form-wrapper">
+        <h2>Verify OTP</h2>
+        <p>An OTP has been sent to your email. Please enter it below.</p>
+        <form method="POST" action="{{ url_for('verify_otp') }}">
+            <div class="form-group">
+                <label>One-Time Password (OTP)</label>
+                <input type="text" name="otp" required pattern="\d{6}" title="OTP must be 6 digits">
+            </div>
+            <button type="submit" class="auth-btn">Verify</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

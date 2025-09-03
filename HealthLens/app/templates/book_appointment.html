@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>Book Appointment with {{ doctor.name }}</h2>
+    <p>Specialty: {{ doctor.specialty }}</p>
+    
+    <form method="post" action="{{ url_for('book_appointment', doctor_id=doctor._id) }}">
+        <div class="form-group">
+            <label for="date">Select Date:</label>
+            <select id="date" name="date" class="form-control" onchange="updateTimeSlots()" required>
+                <option value="">-- Select a date --</option>
+                {% for date, slots in available_slots.items() %}
+                    {% if slots %}
+                        <option value="{{ date }}" data-slots="{{ slots|tojson }}">{{ date }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="time">Select Time:</label>
+            <select id="time" name="time" class="form-control" required disabled>
+                <option value="">-- Select a time slot --</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="notes">Notes (optional):</label>
+            <textarea id="notes" name="notes" class="form-control" rows="3"></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Book Appointment</button>
+        <a href="{{ url_for('user_dashboard') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+<script>
+    function updateTimeSlots() {
+        const dateSelect = document.getElementById('date');
+        const timeSelect = document.getElementById('time');
+        
+        // Clear current options
+        timeSelect.innerHTML = '<option value="">-- Select a time slot --</option>';
+        
+        if (dateSelect.value) {
+            // Get available slots for selected date
+            const selectedOption = dateSelect.options[dateSelect.selectedIndex];
+            const slots = JSON.parse(selectedOption.dataset.slots);
+            
+            // Add time slot options
+            slots.forEach(slot => {
+                const option = document.createElement('option');
+                option.value = slot;
+                option.textContent = slot;
+                timeSelect.appendChild(option);
+            });
+            
+            // Enable time select
+            timeSelect.disabled = false;
+        } else {
+            // Disable time select if no date selected
+            timeSelect.disabled = true;
+        }
+    }
+</script>
+
+<style>
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        margin-right: 10px;
+    }
+    
+    .btn-primary {
+        background-color: #3498db;
+        color: white;
+        border: none;
+    }
+    
+    .btn-secondary {
+        background-color: #95a5a6;
+        color: white;
+        border: none;
+    }
+</style>
+{% endblock %}

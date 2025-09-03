@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h2>Doctor Dashboard</h2>
+    <p>Welcome, Dr. {{ session.email }}!</p>
+    
+    <div class="dashboard-section">
+        <h3>Upcoming Appointments</h3>
+        {% if appointments %}
+            <table class="appointments-table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr>
+                        <td>{{ appointment.patient_name }}</td>
+                        <td>{{ appointment.date }}</td>
+                        <td>{{ appointment.time }}</td>
+                        <td>
+                            <span class="status-badge status-{{ appointment.status }}">{{ appointment.status }}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('view_patient', patient_id=appointment.patient_id) }}" class="btn view-btn">View Patient</a>
+                                <a href="{{ url_for('chat_with_patient', patient_id=appointment.patient_id) }}" class="btn chat-btn">Chat</a>
+                                {% if appointment.status == 'pending' %}
+                                <a href="{{ url_for('update_appointment_status', appointment_id=appointment.id, status='confirmed') }}" class="btn confirm-btn">Confirm</a>
+                                <a href="{{ url_for('update_appointment_status', appointment_id=appointment.id, status='cancelled') }}" class="btn cancel-btn">Cancel</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No upcoming appointments.</p>
+        {% endif %}
+    </div>
+    
+    <div class="dashboard-section">
+        <h3>Recent Patients</h3>
+        {% if recent_patients %}
+            <ul class="patients-list">
+                {% for patient in recent_patients %}
+                <li class="patient-item">
+                    <div class="patient-info">
+                        <h4>{{ patient.name }}</h4>
+                        <p>Last visit: {{ patient.last_visit }}</p>
+                    </div>
+                    <div class="patient-actions">
+                        <a href="{{ url_for('view_patient', patient_id=patient.id) }}" class="btn view-btn">View Details</a>
+                        <a href="{{ url_for('chat_with_patient', patient_id=patient.id) }}" class="btn chat-btn">Chat</a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No recent patients.</p>
+        {% endif %}
+    </div>
+    
+    <div class="dashboard-section">
+        <h3>Availability Management</h3>
+        <form action="{{ url_for('update_doctor_availability') }}" method="post" id="availabilityForm">
+            <div class="availability-grid">
+                <div class="day-header">
+                    <div class="time-slot-header"></div>
+                    <div class="day-name">Mon</div>
+                    <div class="day-name">Tue</div>
+                    <div class="day-name">Wed</div>
+                    <div class="day-name">Thu</div>
+                    <div class="day-name">Fri</div>
+                    <div class="day-name">Sat</div>
+                    <div class="day-name">Sun</div>
+                </div>
+                
+                {% for time_slot in time_slots %}
+                <div class="time-row">
+                    <div class="time-slot-label">{{ time_slot }}</div>
+                    {% for day in days %}
+                    <div class="availability-cell">
+                        <input type="checkbox" name="availability[{{ day }}][{{ time_slot }}]" 
+                               {% if availability[day][time_slot] %}checked{% endif %}>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn save-btn">Save Availability</button>
+        </form>
+    </div>
+    
+    <div class="dashboard-section">
+        <h3>Communication Center</h3>
+        <div class="communication-options">
+            <a href="{{ url_for('chat_doctor_room') }}" class="btn chat-btn">Open Chat Room</a>
+            <a href="{{ url_for('message_center') }}" class="btn message-btn">Message Center</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .dashboard-section {
+        background: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .appointments-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .appointments-table th, .appointments-table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+    .appointments-table th {
+        background-color: #f5f5f5;
+    }
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+    .status-confirmed {
+        background-color: #2ecc71;
+        color: white;
+    }
+    .status-pending {
+        background-color: #f39c12;
+        color: white;
+    }
+    .status-cancelled {
+        background-color: #e74c3c;
+        color: white;
+    }
+    .action-buttons {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+    .btn {
+        padding: 5px 10px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 0.8em;
+        text-align: center;
+    }
+    .view-btn {
+        background-color: #3498db;
+        color: white;
+    }
+    .chat-btn {
+        background-color: #2ecc71;
+        color: white;
+    }
+    .confirm-btn {
+        background-color: #27ae60;
+        color: white;
+    }
+    .cancel-btn {
+        background-color: #e74c3c;
+        color: white;
+    }
+    .message-btn {
+        background-color: #9b59b6;
+        color: white;
+    }
+    .save-btn {
+        background-color: #3498db;
+        color: white;
+        padding: 10px 20px;
+        font-size: 1em;
+    }
+    .patients-list {
+        list-style: none;
+        padding: 0;
+    }
+    .patient-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    .patient-actions {
+        display: flex;
+        gap: 10px;
+    }
+    .availability-grid {
+        display: grid;
+        grid-template-columns: 100px repeat(7, 1fr);
+        gap: 2px;
+        margin-bottom: 20px;
+    }
+    .day-header {
+        display: contents;
+    }
+    .day-name, .time-slot-header {
+        padding: 10px;
+        background-color: #f5f5f5;
+        text-align: center;
+        font-weight: bold;
+    }
+    .time-row {
+        display: contents;
+    }
+    .time-slot-label {
+        padding: 10px;
+        background-color: #f5f5f5;
+        text-align: right;
+        font-weight: bold;
+    }
+    .availability-cell {
+        padding: 10px;
+        text-align: center;
+        background-color: #f9f9f9;
+        border: 1px solid #ddd;
+    }
+    .communication-options {
+        display: flex;
+        gap: 20px;
+    }
+    .communication-options .btn {
+        padding: 15px 30px;
+        font-size: 1em;
+    }
+</style>
+{% endblock %}

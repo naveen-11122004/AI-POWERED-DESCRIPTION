@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="landing-container" style="text-align: center; max-width: 1200px; margin: 40px auto; padding: 20px;">
+    <h1 style="font-size: 2.5em; margin-bottom: 20px; color: #2c3e50;">Welcome to HealthLens</h1>
+    <p style="font-size: 1.2em; color: #34495e; margin-bottom: 40px;">
+        Your smart health portfolio system for managing prescriptions and connecting with healthcare providers.
+    </p>
+
+    <h2 style="font-size: 1.8em; margin-bottom: 30px; color: #2c3e50;">Choose your login type:</h2>
+
+    <div style="display: flex; justify-content: center; gap: 30px; margin-bottom: 40px;">
+        <!-- Patient Portal Card -->
+        <div class="portal-card">
+            <h3 style="color: #2196F3;">Patient Portal</h3>
+            <p>
+                Access your prescriptions, manage your health portfolio, and communicate with doctors.
+            </p>
+            <a href="{{ url_for('login') }}" class="portal-btn patient">Patient Login</a>
+        </div>
+
+        <!-- Doctor Portal Card -->
+        <div class="portal-card">
+            <h3 style="color: #4CAF50;">Doctor Portal</h3>
+            <p>
+                Review patient prescriptions, respond to queries, and manage your profile.
+            </p>
+            <a href="{{ url_for('login') }}" class="portal-btn doctor">Doctor Login</a>
+        </div>
+
+        <!-- Admin Portal Card -->
+        <div class="portal-card">
+            <h3 style="color: #F44336;">Admin Portal</h3>
+            <p>
+                Manage users, doctors, and system settings. Admin access only.
+            </p>
+            <a href="{{ url_for('login') }}" class="portal-btn admin">Admin Login</a>
+        </div>
+    </div>
+
+    <div class="register-prompt" style="margin-top: 30px; padding: 15px; background: rgba(255, 255, 255, 0.9); border-radius: 10px; display: inline-block;">
+        <span style="color: #34495e;">New to HealthLens?</span>
+        <a href="{{ url_for('register') }}" style="color: #2196F3; text-decoration: none; margin-left: 10px; font-weight: 600;">Register Now</a>
+    </div>
+</div>
+{% endblock %}

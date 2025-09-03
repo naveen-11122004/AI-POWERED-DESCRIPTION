@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Chat Lobby</h2>
+{% if role == 'user' %}
+  <p>Select a doctor to start chatting:</p>
+  <ul>
+    {% for d in doctors %}
+    <li><a href="{{ url_for('chat_with_doctor', doctor_id=d.id) }}">{{ d.name }} ({{ d.specialty }})</a></li>
+    {% else %}
+    <li>No available doctors.</li>
+    {% endfor %}
+  </ul>
+{% elif role == 'doctor' %}
+  <p>Open your <a href="{{ url_for('chat_doctor_room') }}">chat room</a> to receive patient messages.</p>
+{% else %}
+  <p>Admins can view availability in the admin dashboard.</p>
+{% endif %}
+{% endblock %}
+
+

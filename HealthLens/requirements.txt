@@ -1,0 +1,11 @@
+Flask
+Flask-PyMongo
+Pillow
+pytesseract
+werkzeug
+pymongo
+Flask-Mail
+certifi
+dnspython
+Flask-SocketIO
+simple-websocket

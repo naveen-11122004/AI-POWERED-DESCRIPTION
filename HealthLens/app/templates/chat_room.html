@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Chat with {{ peer_name }}</h2>
+<div id="messages" style="border:1px solid #ccc; height:300px; overflow:auto; padding:8px; margin-bottom:10px"></div>
+<form id="chat-form">
+  <input type="text" id="msg" placeholder="Type a message" style="width:80%" autocomplete="off" />
+  <button type="submit">Send</button>
+  <input type="hidden" id="room" value="{{ room }}" />
+  <input type="hidden" id="user" value="{{ self_name }}" />
+  </form>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js" integrity="sha384-/GgqQ5k0oP7g8xM7m6S3w6T0c9k3fE3cEfj2L2bc4nQG3QLxqvY6VwzpsL9vYjZy" crossorigin="anonymous"></script>
+<script>
+  const socket = io();
+  const room = document.getElementById('room').value;
+  const user = document.getElementById('user').value;
+  const messages = document.getElementById('messages');
+
+  function addLine(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  socket.emit('join', { room, user });
+
+  socket.on('system', data => addLine(`[system] ${data.msg}`));
+  socket.on('message', data => addLine(`${data.user}: ${data.msg}`));
+
+  document.getElementById('chat-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('msg').value.trim();
+    if (!msg) return;
+    socket.emit('message', { room, user, msg });
+    document.getElementById('msg').value = '';
+  });
+
+  window.addEventListener('beforeunload', () => {
+    socket.emit('leave', { room, user });
+  });
+</script>
+{% endblock %}
+
+
